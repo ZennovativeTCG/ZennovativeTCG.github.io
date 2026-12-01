@@ -80,6 +80,7 @@ label.chk input{width:18px;height:18px;accent-color:var(--mat)}
 .net{width:100%;height:auto;display:block;user-select:none}
 .net .slot{cursor:pointer}
 .net .slot:hover rect.frame{stroke:var(--gold);stroke-width:2.5}
+.net .slot{outline:none}.net .slot:focus-visible rect.frame{stroke:var(--gold);stroke-width:3;stroke-opacity:1}
 .net text{font:600 11px Inter,sans-serif;fill:var(--mut)}
 .net .lbl{font:600 10px Inter,sans-serif;fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:3px}
 /* image cards */
@@ -633,7 +634,8 @@ function renderNet() {
     s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" style="fill:${on ? 'var(--chip)' : 'transparent'}" stroke-dasharray="${on ? '' : '4 3'}" stroke="currentColor" stroke-opacity=".4"/>`;
     if (cv) s += `<image href="${cv.toDataURL('image/jpeg', 0.8)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
     s += `<rect class="frame" x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${g ? col : 'currentColor'}" stroke-opacity="${g ? 1 : .35}" stroke-width="${act ? 2.5 : 1}"/>`;
-    s += `<text class="lbl" x="${x + w / 2}" y="${y + h - 6}" text-anchor="middle">${esc(shortName(sl.id))}</text></g>`; });
+    const lb = isTri(sl.id) ? TRI[sl.id].replace(/^./, c => c.toUpperCase()) : shortName(sl.id);
+    s += `<text class="lbl" x="${x + w / 2}" y="${y + h - 6}" text-anchor="middle">${esc(lb)}</text></g>`; });
   const svg = $('net'); svg.setAttribute('viewBox', `0 0 ${vbW} ${vbH}`); svg.style.color = 'var(--ink)'; svg.innerHTML = s;
 }
 function renderNetNote() { const a = st.active && imgById(st.active);
