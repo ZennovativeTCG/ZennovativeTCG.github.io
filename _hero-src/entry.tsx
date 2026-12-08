@@ -11,7 +11,9 @@ function App() {
     mq.addEventListener('change', on)
     return () => mq.removeEventListener('change', on)
   }, [])
-  return <DeckboxHero theme={dark ? 'dark' : 'light'} />
+  // The demo's phone and window screens are light, so keep its text light-theme on dark pages too
+  void dark
+  return <DeckboxHero theme="light" />
 }
 const el = document.getElementById('deckboxHero')
 if (el) createRoot(el).render(<App />)
