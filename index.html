@@ -189,6 +189,29 @@ h2 .n{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-item
 .dots button em,em.stk{position:absolute;right:0;top:0;width:10px;height:10px;border-radius:50%;background:#2e9d5b;border:2px solid var(--card)}
 em.stk{position:static;display:inline-block;vertical-align:-1px;margin-right:4px}
 @media (max-width:520px){.card{padding:12px 12px 14px}.sg button b{font-size:13px}.sg button small{font-size:11.5px}}
+
+/* Step-by-step: one card at a time, preview stays in view */
+.steps>section.card.off{display:none}
+.steps h2:focus{outline:none}
+.wiz{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:1px}
+.wiz::-webkit-scrollbar{display:none}
+.wiz button{flex:none;min-height:36px;padding:0 11px 0 5px;border-radius:999px;background:transparent;border:1px solid transparent;display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mut)}
+.wiz button span{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--chip);border:1px solid var(--line);font-size:12px;font-weight:700}
+.wiz button.done span{background:color-mix(in oklab,var(--gold) 30%,var(--card));border-color:transparent;color:var(--goldink)}
+.wiz button[aria-current=step]{background:var(--card);border-color:var(--line);color:var(--ink);font-weight:600}
+.wiz button[aria-current=step] span{background:var(--gold);border-color:var(--gold);color:#241a04}
+.wiz-ft{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wiz-ft button{min-height:46px;padding:0 18px}
+.wiz-ft .wz-n{font-size:12.5px;color:var(--mut);text-align:center}
+@media(max-width:900px){
+ .stage{position:sticky;top:var(--hdr,56px);z-index:6;box-shadow:0 8px 18px -12px rgb(0 0 0/.45)}
+ .fig{height:34vh;min-height:220px}
+ #views,.stage .bling{display:none!important}
+ .bar{padding:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ .bar .seg{flex-wrap:nowrap;flex:none}
+ .bar .seg button{min-height:32px}
+}
+@media(max-width:520px){.wiz-ft .wz-n{display:none}}
 </style>
 </head>
 <body>
@@ -211,39 +234,40 @@ em.stk{position:static;display:inline-block;vertical-align:-1px;margin-right:4px
     </div>
 
     <div class="steps">
-      <section class="card"><h2><span class="n">1</span>What are you ordering?</h2>
+      <nav class="wiz" id="wiz" aria-label="Steps"></nav>
+      <section class="card" data-short="Order"><h2><span class="n">1</span>What are you ordering?</h2>
         <div id="orderType"></div>
       </section>
 
       <!-- new box -->
-      <section class="card" data-for="box stl"><h2><span class="n">2</span>Box</h2>
+      <section class="card" data-short="Box" data-for="box stl"><h2><span class="n">2</span>Box</h2>
         <div id="boxOpts"></div>
         <div class="fil" id="filOpts"></div>
         <div id="plateOpts"></div>
         <div id="splits"></div>
       </section>
-      <section class="card" data-for="box"><h2><span class="n">3</span>Dice tray</h2>
+      <section class="card" data-short="Tray" data-for="box"><h2><span class="n">3</span>Dice tray</h2>
         <div id="trayOpts"></div>
       </section>
-      <section class="card" data-for="box stl"><h2><span class="n">4</span>Front window</h2>
+      <section class="card" data-short="Window" data-for="box stl"><h2><span class="n">4</span>Front window</h2>
         <div id="frontOpts"></div>
         <div id="tlRow" class="row" style="margin-top:8px"></div>
       </section>
 
-      <section class="card" data-for="stl"><h2><span class="n">5</span>What you get</h2><div id="stlInfo"></div></section>
+      <section class="card" data-short="Files" data-for="stl"><h2><span class="n">5</span>What you get</h2><div id="stlInfo"></div></section>
 
       <!-- art parts only -->
-      <section class="card" data-for="parts"><h2><span class="n">2</span>Which box are the parts for?</h2>
+      <section class="card" data-short="Box" data-for="parts"><h2><span class="n">2</span>Which box are the parts for?</h2>
         <div id="pBoxOpts"></div>
         <div class="fil" id="pFilOpts"></div>
         <div class="row" style="margin-top:8px"><span class="nm">Preview<small>See the parts on a box, or laid out flat</small></span><div class="seg" id="pViewOpts"><button data-pv="box">On the box</button><button data-pv="flat">Laid flat</button></div></div>
       </section>
-      <section class="card" data-for="parts"><h2><span class="n">3</span>Pick your parts</h2>
+      <section class="card" data-short="Parts" data-for="parts"><h2><span class="n">3</span>Pick your parts</h2>
         <p class="lead">Every part comes printed and ready to snap on, magnets included. Parts without art are plain PLA.</p>
         <div id="partsList"></div>
       </section>
 
-      <section class="card" id="artSec"><h2><span class="n" id="artN">5</span>Your art</h2>
+      <section class="card" data-short="Art" id="artSec"><h2><span class="n" id="artN">5</span>Your art</h2>
         <p class="lead">Add photos, pick one, then tap the surfaces it covers on the map or the 3D model. One photo can stretch across several surfaces.</p>
         <div class="drop" id="drop" tabindex="0" role="button">Drop photos here or <b>choose files</b><br><span class="note">JPG or PNG. Bigger photos print sharper.</span></div>
         <input type="file" id="file" accept="image/*" multiple hidden>
@@ -252,14 +276,14 @@ em.stk{position:static;display:inline-block;vertical-align:-1px;margin-right:4px
         <div class="imgs" id="imgs"></div>
       </section>
 
-      <section class="card"><h2><span class="n" id="quoteN">6</span>Your quote</h2>
+      <section class="card" data-short="Quote"><h2><span class="n" id="quoteN">6</span>Your quote</h2>
         <ul class="rc" id="rc"></ul>
         <div class="total"><span>Total</span><span class="big" id="total">$0</span></div>
         <div class="note" id="save"></div>
         <div class="note" id="shopNote" style="margin-top:6px"></div>
       </section>
 
-      <section class="card" id="checkout"><h2><span class="n" id="sendN">7</span>Send your order</h2>
+      <section class="card" data-short="Send" id="checkout"><h2><span class="n" id="sendN">7</span>Send your order</h2>
         <div class="form">
           <label>Name<input type="text" id="cName" autocomplete="name"></label>
           <label>Email<input type="email" id="cEmail" autocomplete="email"></label>
@@ -271,6 +295,7 @@ em.stk{position:static;display:inline-block;vertical-align:-1px;margin-right:4px
         <div class="warn" id="formWarn" hidden></div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center"><button class="pri" id="send">Send order request</button><span class="note" id="sendStatus"></span></div>
       </section>
+      <div class="wiz-ft" id="wizFt"></div>
     </div>
   </div>
 </div>
@@ -768,6 +793,12 @@ const segPick = (attr, items, cur, note) => `<div class="sg" role="group">${item
 const swCss = c => `background-color:${c.hex}${c.shift ? `;background-image:linear-gradient(135deg,${c.shift},${c.hex} 60%)` : ''}`;
 const optBtn = (attr, val, on, title, sub) => `<button ${attr}="${val}" aria-pressed="${on}"><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</button>`;
 let lastTotal = null;
+const stepCards = () => [...document.querySelectorAll('.steps > section.card')].filter(el => !el.hidden);
+function goStep(i) { st.step = i; renderAll();
+  const steps = document.querySelector('.steps'), hdr = $('tbar').offsetHeight, stg = matchMedia('(max-width:900px)').matches ? $('fig').closest('.stage').offsetHeight : 0,
+    top = steps.getBoundingClientRect().top + scrollY - hdr - stg - 10;
+  if (scrollY > top + 1) scrollTo({top, behavior: 'smooth'});
+  const h2 = stepCards()[st.step].querySelector('h2'); h2.tabIndex = -1; h2.focus({preventScroll: true}); }
 function renderAll() {
   const keepY = window.scrollY, v = st.variant, box = isBox();
   // drop assignments to surfaces that no longer exist
@@ -779,6 +810,14 @@ function renderAll() {
   document.querySelectorAll('[data-for]').forEach(el => el.hidden = !el.dataset.for.split(' ').includes(st.order));
   $('artSec').hidden = isStl() && !st.uvLayout;
   { let n = 0; document.querySelectorAll('section.card').forEach(el => { if (!el.hidden) { const b = el.querySelector('h2 .n'); if (b) b.textContent = ++n; } }); }
+  { const cards = stepCards(), nm = el => el.dataset.short || el.querySelector('h2').textContent.replace(/^\d+/, '');
+    st.step = Math.max(0, Math.min(st.step || 0, cards.length - 1));
+    document.querySelectorAll('.steps > section.card').forEach(el => el.classList.toggle('off', el !== cards[st.step]));
+    $('wiz').innerHTML = cards.map((el, i) => `<button data-go="${i}" aria-current="${i === st.step ? 'step' : 'false'}"${i < st.step ? ' class="done"' : ''}><span>${i + 1}</span>${esc(nm(el))}</button>`).join('');
+    const nx = cards[st.step + 1];
+    $('wizFt').innerHTML = (st.step ? `<button data-go="${st.step - 1}">← Back</button>` : '<span></span>') + `<span class="wz-n">Step ${st.step + 1} of ${cards.length}</span>`
+      + (nx ? `<button class="pri" data-go="${st.step + 1}">Next: ${esc(nm(nx))} →</button>` : '<span></span>');
+    const wz = $('wiz'), cur = wz.querySelector('[aria-current=step]'); if (cur) wz.scrollLeft += cur.getBoundingClientRect().left - wz.getBoundingClientRect().left - 40; }
   $('stlInfo').innerHTML = `<p class="lead">${esc(CFG.stl.blurb)}</p><div class="row"><span class="nm">UV printer layout · +${money(CFG.stl.uvLayout)}<small>Your art, cropped and placed on a print-ready sheet (${CFG.uploads.printPxPerMm * 25.4 | 0} dpi, ${CFG.uploads.bleedMm} mm bleed) plus a key with every piece's size and position</small></span><div class="seg"><button data-uv="0" aria-pressed="${!st.uvLayout}">No thanks</button><button data-uv="1" aria-pressed="${st.uvLayout}">Add it</button></div></div>`
     + `<div class="row"><span class="nm">What are the files for?<small>Required</small></span><div class="seg"><button data-su="personal" aria-pressed="${st.stlUse === 'personal'}">Personal use</button><button data-su="business" aria-pressed="${st.stlUse === 'business'}">Selling prints · +${money(stlLic().price)}</button></div></div>`
     + (st.stlUse === 'personal' ? `<label class="chk" style="margin-top:8px"><input type="checkbox" id="stlAgree"${st.stlAgree ? ' checked' : ''}> I agree to use these files only for myself: I won't sell prints made from them, or share or resell the files.</label>` : '')
@@ -832,6 +871,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest('button');
   if (!t) { const card = e.target.closest('.ic'); if (card && !e.target.closest('select')) { st.active = card.dataset.pick; renderAll(); } return; }
   if (t.disabled) return;
+  if (t.dataset.go) return goStep(+t.dataset.go);
   if (t.dataset.pl) { st.plate = t.dataset.pl; return renderAll(); }
   if (t.dataset.uv) { st.uvLayout = t.dataset.uv === '1'; return renderAll(); }
   if (t.dataset.su) { st.stlUse = t.dataset.su; return renderAll(); }
@@ -865,7 +905,7 @@ document.querySelectorAll('#views button').forEach(b => b.addEventListener('clic
 $('labTog').addEventListener('click', () => { st.labels = !st.labels; $('labTog').setAttribute('aria-pressed', st.labels); });
 new ResizeObserver(() => document.documentElement.style.setProperty('--hdr', $('tbar').offsetHeight + 'px')).observe($('tbar'));
 addEventListener('scroll', () => $('tbar').classList.toggle('mini', scrollY > 90), {passive: true});
-$('seeQuote').addEventListener('click', () => $('rc').closest('.card').scrollIntoView({behavior: 'smooth', block: 'start'}));
+$('seeQuote').addEventListener('click', () => goStep(stepCards().indexOf($('rc').closest('.card'))));
 document.addEventListener('change', e => { const t = e.target; if (t.dataset.tex) { imgById(t.dataset.tex).tex = t.value; renderAll(); } if (t.id === 'cShip') renderAll(); });
 document.addEventListener('mouseover', e => { const r = e.target.closest('[data-hl],.net .slot,[data-as]'); const id = r ? (r.dataset.hl || r.dataset.sid || r.dataset.as) : null; if (id !== hot) highlight(id); });
 const drop = $('drop'), fileIn = $('file');
