@@ -221,6 +221,60 @@ em.stk{position:static;display:inline-block;vertical-align:-1px;margin-right:4px
 .intro .exbar{margin-top:10px}
 .intro .exbar .note{font-size:12px}
 .wrap>.grid{margin-top:4px}
+
+/* Art step: guide, photo strip, one panel for the selected photo */
+.aflow{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut)}
+.aflow li{display:flex;align-items:center;gap:6px}
+.aflow li span{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--chip);border:1px solid var(--line)}
+.aflow li.done span{background:color-mix(in oklab,var(--gold) 30%,var(--card));border-color:transparent;color:var(--goldink)}
+.aflow li.now{color:var(--ink);font-weight:600}
+.aflow li.now span{background:var(--gold);border-color:var(--gold);color:#241a04}
+.phs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:thin}
+.pht{display:contents}
+.ph{position:relative;flex:none;width:64px;height:64px;min-height:0;padding:0;border-radius:12px;border:2px solid var(--line);background:var(--chip);overflow:visible}
+.ph img{width:100%;height:100%;object-fit:cover;border-radius:10px;display:block}
+.ph.later{display:grid;place-items:center;align-content:center;gap:0;color:var(--mut)}
+.ph.later span{font-size:20px;line-height:1}.ph.later small{font-size:10px}
+.ph[aria-pressed=true]{background:var(--chip);border-color:var(--sw);box-shadow:0 0 0 3px color-mix(in oklab,var(--sw) 40%,transparent)}
+.ph em{position:absolute;right:-6px;top:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--sw);color:#fff;font:700 11px/20px Inter,sans-serif;font-style:normal;border:2px solid var(--card)}
+.phs .drop{flex:none;width:64px;height:64px;padding:0;border-width:2px;border-radius:12px;display:grid;place-items:center;align-content:center;font-size:11px;line-height:1.1}
+.phs .drop b{font-size:20px;font-weight:500;line-height:1}
+.phs .drop.big{flex:1;width:auto;height:auto;min-height:96px;display:flex;gap:12px;justify-content:center;font-size:15px;color:var(--ink);text-align:left}
+.phs .drop.big b{font-size:30px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#241a04}
+.phs .drop.big small{display:block;font-size:12.5px;color:var(--mut);font-weight:400}
+.phs .drop.big span{font-weight:600}
+.sel{margin-top:10px;border:1px solid var(--line);border-left:4px solid var(--sw);border-radius:12px;padding:10px 12px;display:grid;gap:8px}
+.selhd{display:flex;align-items:center;gap:10px}
+.selhd .th{width:40px;height:40px;border-radius:8px;object-fit:cover;flex:none;background:var(--chip);display:grid;place-items:center;color:var(--mut)}
+.selhd>span{flex:1;min-width:0}
+.selhd b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.selhd small{font-size:12.5px;color:var(--mut)}
+.selrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.selrow .k{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);width:76px;flex:none;white-space:nowrap}
+.sel .warn{margin:0}
+.netwrap{margin-top:12px}
+.nethd{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mut);margin:2px 4px 6px}
+.nethd i{width:10px;height:10px;border-radius:50%;flex:none}
+.nethd b{color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#netNote{font-size:12.5px;margin-top:6px}
+@media(max-width:520px){.selrow .k{width:100%}}
+/* Crop window fits a phone screen */
+dialog{max-height:100dvh}
+.dlg{max-height:100dvh;overflow:auto}
+@media(max-width:700px){
+ dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:16px 16px 0 0}
+ .dlg{padding:12px;gap:8px}
+ .dlg header b{font-size:15px}
+ .dthumbs{flex-wrap:nowrap;overflow-x:auto;gap:6px}
+ .dthumbs img{width:44px;height:44px;flex:none}
+ .dthumbs button{min-height:44px;flex:none;font-size:13px}
+ .cropwrap{height:min(44dvh,400px)}
+ .dlg .tools{gap:8px}
+ .dlg .tools label{display:flex;align-items:center;gap:8px;width:100%}
+ .dlg .tools label input{flex:1}
+ .dlg .tools .seg{width:100%;display:grid;grid-template-columns:1fr 2fr}
+ .dlg .tools .seg button{min-height:46px}
+}
 </style>
 </head>
 <body>
@@ -280,12 +334,12 @@ em.stk{position:static;display:inline-block;vertical-align:-1px;margin-right:4px
       </section>
 
       <section class="card" data-short="Art" id="artSec"><h2><span class="n" id="artN">5</span>Your art</h2>
-        <p class="lead">Add photos, pick one, then tap the surfaces it covers on the map or the 3D model. One photo can stretch across several surfaces.</p>
-        <div class="drop" id="drop" tabindex="0" role="button">Drop photos here or <b>choose files</b><br><span class="note">JPG or PNG. Bigger photos print sharper.</span></div>
+        <ol class="aflow" id="aflow"></ol>
+        <div class="phs"><div id="phThumbs" class="pht"></div><div class="drop" id="drop" tabindex="0" role="button" aria-label="Add photos"><b>+</b><span>Add photos</span></div></div>
         <input type="file" id="file" accept="image/*" multiple hidden>
-        <div class="netwrap"><svg class="net" id="net" role="img" aria-label="Flat map of every printable surface"></svg></div>
+        <div id="imgs"></div>
+        <div class="netwrap"><div class="nethd" id="netHd"></div><svg class="net" id="net" role="img" aria-label="Flat map of every printable surface"></svg></div>
         <div class="note" id="netNote"></div>
-        <div class="imgs" id="imgs"></div>
       </section>
 
       <section class="card" data-short="Quote"><h2><span class="n" id="quoteN">6</span>Your quote</h2>
@@ -318,7 +372,7 @@ em.stk{position:static;display:inline-block;vertical-align:-1px;margin-right:4px
   <div class="dthumbs" id="cropThumbs"></div>
   <div class="cropwrap"><canvas id="cropCv"></canvas></div>
   <div class="tools"><label class="note">Zoom <input type="range" id="cropZoom" min="1" max="6" step="0.01" value="1"></label>
-    <span class="note">Drag to move. Bright boxes are what gets printed; shaded parts fall on the box frame or on surfaces this photo doesn't cover.</span>
+    <span class="note">Drag to move, pinch or slide to zoom. Only the bright areas print.</span>
     <div class="seg"><button id="cropReset">Reset</button><button class="pri" id="cropDone">Use this</button></div></div>
 </div></dialog>
 
@@ -726,7 +780,7 @@ function renderNet() {
   const svg = $('net'); svg.setAttribute('viewBox', `0 0 ${vbW} ${vbH}`); svg.style.color = 'var(--ink)'; svg.innerHTML = s;
 }
 function renderNetNote() { const a = st.active && imgById(st.active);
-  $('netNote').textContent = a ? `Selected: ${a.id === 'later' ? 'art you’ll send later' : a.name}. Tap surfaces on the map or the model to add or remove it.` : 'Add a photo to start, or pick “Art I’ll email later”. Dashed outlines are parts you aren’t ordering.'; }
+  $('netNote').textContent = a ? 'You can also tap the 3D model. Coloured outlines show which photo is where.' + (isBox() ? '' : ' Dashed outlines are parts you aren’t ordering.') : 'Add a photo to start, or pick “Email later” if you’ll send the art afterwards.'; }
 
 // ---------- image cards
 function chipsFor(gid) {
@@ -740,18 +794,28 @@ function warningsFor(gid) { const out = [], L = groupLayout(gid);
   
   if (L && L.span > 200) { const im = imgById(gid); if (im && im.w && im.w / L.span < 6) out.push(`This photo is ${im.w} px wide for ${Math.round(L.span)} mm of print, so it may look soft. 12 px per mm or more prints sharp.`); }
   return out; }
+function sideIds() { const sf = surfaces(); return loopSlots().slots.map(s => sf.find(q => q.id === s.id)).filter(s => s && ordered(s)).map(s => s.id); }
 function renderImgs() {
-  const cards = st.images.concat([st.later]).map(im => { const id = im.id, used = surfaces().filter(s => groupOf(s.id) === id), L = groupLayout(id);
-    const later = id === 'later', sw = swatch(id);
-    return `<div class="ic ${st.active === id ? 'on' : ''}" data-pick="${id}" style="--sw:${sw}">
-      ${later ? `<div class="th later" aria-hidden="true">✉</div>` : `<img class="th" src="${im.url}" alt="">`}
-      <div><div class="hd"><b>${later ? 'Art I’ll email later' : esc(im.name)}</b>${later ? '' : `<button class="x" data-rm="${id}" aria-label="Remove ${esc(im.name)}">✕</button>`}</div>
-        <div class="note">${used.length ? `On ${used.length} surface${used.length > 1 ? 's' : ''}${L ? ` · ${Math.round(L.span)} × ${Math.round(L.h)} mm around the sides` : ''}` : 'Not on any surface yet'}</div>
-        <div class="act"><select data-tex="${id}" aria-label="Print texture">${CFG.texture.options.map(o => `<option value="${o.id}"${o.id === normTex(im.tex) ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}</select>
-          ${!later && L ? `<button data-crop="strip:${id}">Crop sides</button>` : ''}${!later && groupOf('C') === id ? `<button data-crop="C:${id}">Crop cover</button>` : ''}</div></div>
-      <div class="chips">${chipsFor(id)}</div>
-      ${warningsFor(id).map(w => `<div class="warn wrn">${esc(w)}</div>`).join('')}${L && groupOf('C') === id ? `<div class="note wrn">The cover gets its own crop of this photo (“Crop cover”).</div>` : ''}</div>`; }).join('');
-  $('imgs').innerHTML = cards || '';
+  const all = st.images.concat([st.later]), A = st.active && imgById(st.active), cnt = id => surfaces().filter(s => groupOf(s.id) === id).length;
+  $('phThumbs').innerHTML = all.map(im => { const id = im.id, later = id === 'later', n = cnt(id);
+    return `<button class="ph${st.active === id ? ' on' : ''}${later ? ' later' : ''}" data-pick="${id}" style="--sw:${swatch(id)}" aria-pressed="${st.active === id}" aria-label="${later ? 'Art I’ll email later' : esc(im.name)}${n ? `, on ${n} surface${n > 1 ? 's' : ''}` : ''}">${later ? '<span>✉</span><small>Email later</small>' : `<img src="${im.url}" alt="">`}${n ? `<em>${n}</em>` : ''}</button>`; }).join('');
+  $('drop').classList.toggle('big', !st.images.length);
+  $('drop').innerHTML = st.images.length ? '<b>+</b><span>Add photos</span>' : '<b>+</b><span>Add your photos<small>JPG or PNG. Bigger photos print sharper.</small></span>';
+  if (!A) { $('imgs').innerHTML = ''; return; }
+  const id = A.id, later = id === 'later', L = groupLayout(id), n = cnt(id), sides = sideIds(), hasC = surfaces().some(s => s.id === 'C' && ordered(s)),
+    allSides = sides.length && sides.every(s => groupOf(s) === id), onC = groupOf('C') === id;
+  $('imgs').innerHTML = `<div class="sel" style="--sw:${swatch(id)}">
+    <div class="selhd">${later ? '<span class="th later">✉</span>' : `<img class="th" src="${A.url}" alt="">`}<span><b>${later ? 'Art I’ll email later' : esc(A.name)}</b><small>${n ? `On ${n} surface${n > 1 ? 's' : ''}${L ? ` · ${Math.round(L.span)} × ${Math.round(L.h)} mm around the sides` : ''}` : 'Not placed yet: tap the map below or use a shortcut'}</small></span>${later ? '' : `<button class="x" data-rm="${id}" aria-label="Remove ${esc(A.name)}">✕</button>`}</div>
+    <div class="selrow"><span class="k">Put it on</span><div class="seg">${sides.length ? `<button data-fill="sides" aria-pressed="${allSides}">${allSides ? '✓ ' : ''}All the way around</button>` : ''}${hasC ? `<button data-fill="cover" aria-pressed="${onC}">${onC ? '✓ ' : ''}Cover</button>` : ''}${n ? '<button data-fill="clear">Clear</button>' : ''}</div></div>
+    <div class="selrow"><span class="k">Print</span><div class="seg">${CFG.texture.options.map(o => `<button data-tx="${o.id}" aria-pressed="${normTex(A.tex) === o.id}">${esc(o.label)}</button>`).join('')}</div></div>
+    ${!later && (L || onC) ? `<div class="selrow"><span class="k">Adjust</span><div class="seg">${L ? `<button data-crop="strip:${id}">Crop the sides</button>` : ''}${onC ? `<button data-crop="C:${id}">Crop the cover</button>` : ''}</div></div>` : ''}
+    ${warningsFor(id).map(w => `<div class="warn">${esc(w)}</div>`).join('')}${L && onC ? `<p class="pick">The cover gets its own crop of this photo.</p>` : ''}</div>`;
+}
+function renderArtFlow() {
+  const placed = surfaces().some(s => groupOf(s.id)), any = st.images.length || placed, stp = !any ? 0 : !placed ? 1 : 2;
+  $('aflow').innerHTML = ['Add photos', 'Tap where each one goes', 'Fine-tune the crop'].map((t, i) => `<li class="${i < stp ? 'done' : i === stp ? 'now' : ''}"><span>${i < stp ? '✓' : i + 1}</span>${t}</li>`).join('');
+  const A = st.active && imgById(st.active);
+  $('netHd').innerHTML = A ? `<i style="background:${swatch(A.id)}"></i>Tap a surface to add or remove <b>${A.id === 'later' ? 'art you’ll email later' : esc(A.name)}</b>` : 'Every printable surface, laid flat';
 }
 
 // ---------- parts list (art parts only)
@@ -863,7 +927,7 @@ function renderAll() {
   $('exBar').innerHTML = EXAMPLE && EXAMPLE.name ? `<button data-ex="1">See an example: ${esc(EXAMPLE.name)}</button><span class="note">${esc(EXAMPLE.blurb || '')}</span>` : '';
   applyFil();
   if (!box) renderParts();
-  renderImgs(); renderNet(); renderNetNote();
+  renderImgs(); renderArtFlow(); renderNet(); renderNetNote();
   const q = quote();
   $('rc').innerHTML = q.lines.map(l => `<li${l.sid ? ` data-hl="${l.sid}"` : ''}><span>${esc(l.t)}${l.d ? `<small>${esc(l.d)}</small>` : ''}</span><span>${money(l.p)}</span></li>`).join('') || '<li><span>Pick the parts you want in step 3</span><span>—</span></li>';
   $('total').textContent = $('total2').textContent = money(q.total);
@@ -884,6 +948,11 @@ document.addEventListener('click', e => {
   if (!t) { const card = e.target.closest('.ic'); if (card && !e.target.closest('select')) { st.active = card.dataset.pick; renderAll(); } return; }
   if (t.disabled) return;
   if (t.dataset.go) return goStep(+t.dataset.go);
+  if (t.dataset.pick) { st.active = t.dataset.pick; return renderAll(); }
+  if (t.dataset.tx) { const A = imgById(st.active); if (A) A.tex = t.dataset.tx; return renderAll(); }
+  if (t.dataset.fill) { const g = st.active; if (!g) return; const f = t.dataset.fill, ids = f === 'sides' ? sideIds() : f === 'cover' ? ['C'] : Object.keys(st.assign).filter(k => st.assign[k] === g);
+    const on = f !== 'clear' && ids.every(i => groupOf(i) === g);
+    ids.forEach(i => { if (f === 'clear' || on) delete st.assign[i]; else { st.assign[i] = g; if (!isBox()) st.parts.add(i); } }); invalidateCrops(); return renderAll(); }
   if (t.dataset.pl) { st.plate = t.dataset.pl; return renderAll(); }
   if (t.dataset.uv) { st.uvLayout = t.dataset.uv === '1'; return renderAll(); }
   if (t.dataset.su) { st.stlUse = t.dataset.su; return renderAll(); }
