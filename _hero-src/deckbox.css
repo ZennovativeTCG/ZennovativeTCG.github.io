@@ -46,9 +46,7 @@
     position: relative;
     color: var(--ss-text-strong);
     font: 700 22px/1 'Barlow Condensed', var(--ss-font);
-    min-width: 30px;
     margin-left: 14px;
-    text-align: right;
   }
   .db-cur { position: absolute; right: 100%; top: 0; }
   .db-quote[data-variant='primary'] { color: #241a04; font-weight: 600; }
