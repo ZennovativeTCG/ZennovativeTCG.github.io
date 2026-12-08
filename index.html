@@ -212,16 +212,21 @@ em.stk{position:static;display:inline-block;vertical-align:-1px;margin-right:4px
  .bar .seg button{min-height:32px}
 }
 @media(max-width:520px){.wiz-ft .wz-n{display:none}}
+
+/* Intro lives in step 1, so the page opens on the 3D preview */
+.intro{margin:0 0 14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.intro h1{font-size:clamp(26px,3vw,32px)}
+.intro .sub{margin:4px 0 8px;font-size:14px}
+.intro .perks{margin:0;flex-direction:column;gap:3px;font-size:12.5px}
+.intro .exbar{margin-top:10px}
+.intro .exbar .note{font-size:12px}
+.wrap>.grid{margin-top:4px}
 </style>
 </head>
 <body>
 <div class="tbar" id="tbar" role="status" aria-live="polite"><div class="tl"><b id="tShop">Custom deck box</b><span class="sum" id="sum2"></span></div>
   <div class="tr"><span class="delta" id="delta"></span><span class="lbl">Total</span><span class="big" id="total2">$0</span><button id="seeQuote">See quote</button></div></div>
 <div class="wrap">
-  <h1 id="shopName">Custom deck box</h1>
-  <p class="sub" id="shopTag"></p>
-  <ul class="perks"><li>Boxes of any size line up side by side, fronts or backs flush, and the magnets pair</li><li>Any half panel fits any side</li><li>The lid locks onto the tray or the box</li><li>The tray clicks into the box</li></ul>
-  <div class="exbar" id="exBar"></div>
   <div class="grid">
     <div class="stage">
       <div class="fig" id="fig"><div id="labels"></div><div class="cap" id="cap"></div></div>
@@ -235,7 +240,14 @@ em.stk{position:static;display:inline-block;vertical-align:-1px;margin-right:4px
 
     <div class="steps">
       <nav class="wiz" id="wiz" aria-label="Steps"></nav>
-      <section class="card" data-short="Order"><h2><span class="n">1</span>What are you ordering?</h2>
+      <section class="card" data-short="Start">
+        <div class="intro">
+      <h1 id="shopName">Custom deck box</h1>
+      <p class="sub" id="shopTag"></p>
+      <ul class="perks"><li>Boxes of any size line up side by side, fronts or backs flush, and the magnets pair</li><li>Any half panel fits any side</li><li>The lid locks onto the tray or the box</li><li>The tray clicks into the box</li></ul>
+      <div class="exbar" id="exBar"></div>
+        </div>
+        <h2><span class="n">1</span>What are you ordering?</h2>
         <div id="orderType"></div>
       </section>
 
@@ -816,7 +828,7 @@ function renderAll() {
     $('wiz').innerHTML = cards.map((el, i) => `<button data-go="${i}" aria-current="${i === st.step ? 'step' : 'false'}"${i < st.step ? ' class="done"' : ''}><span>${i + 1}</span>${esc(nm(el))}</button>`).join('');
     const nx = cards[st.step + 1];
     $('wizFt').innerHTML = (st.step ? `<button data-go="${st.step - 1}">← Back</button>` : '<span></span>') + `<span class="wz-n">Step ${st.step + 1} of ${cards.length}</span>`
-      + (nx ? `<button class="pri" data-go="${st.step + 1}">Next: ${esc(nm(nx))} →</button>` : '<span></span>');
+      + (nx ? `<button class="pri" data-go="${st.step + 1}">${st.step ? 'Next: ' + esc(nm(nx)) : 'Get started'} →</button>` : '<span></span>');
     const wz = $('wiz'), cur = wz.querySelector('[aria-current=step]'); if (cur) wz.scrollLeft += cur.getBoundingClientRect().left - wz.getBoundingClientRect().left - 40; }
   $('stlInfo').innerHTML = `<p class="lead">${esc(CFG.stl.blurb)}</p><div class="row"><span class="nm">UV printer layout · +${money(CFG.stl.uvLayout)}<small>Your art, cropped and placed on a print-ready sheet (${CFG.uploads.printPxPerMm * 25.4 | 0} dpi, ${CFG.uploads.bleedMm} mm bleed) plus a key with every piece's size and position</small></span><div class="seg"><button data-uv="0" aria-pressed="${!st.uvLayout}">No thanks</button><button data-uv="1" aria-pressed="${st.uvLayout}">Add it</button></div></div>`
     + `<div class="row"><span class="nm">What are the files for?<small>Required</small></span><div class="seg"><button data-su="personal" aria-pressed="${st.stlUse === 'personal'}">Personal use</button><button data-su="business" aria-pressed="${st.stlUse === 'business'}">Selling prints · +${money(stlLic().price)}</button></div></div>`
