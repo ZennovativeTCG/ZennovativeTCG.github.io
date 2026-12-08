@@ -1,0 +1,234 @@
+@property --d { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --t { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --fil { syntax: '<color>'; inherits: true; initial-value: #f4f4f0; }
+
+.db {
+  /* The page is the ground: no plate behind the window */
+  .ss-stage {
+    overflow: hidden;
+    background: transparent;
+    --ss-font: Inter, system-ui, -apple-system, sans-serif;
+  }
+
+  /* Fade crop: the window dissolves at its foot, over filler only */
+  .db-mask {
+    position: absolute;
+    inset: 0;
+    padding: 26px 40px 0;
+    mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
+  }
+  .db-win {
+    width: 100%;
+    height: 520px;
+    box-shadow: var(--ss-shadow-hero);
+  }
+  .db-win .ss-window__body {
+    background: var(--ss-surface);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .db-top-bar {
+    flex: none;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px 0 16px;
+    border-bottom: 1px solid var(--ss-line);
+  }
+  .db-title { color: var(--ss-text-strong); font-size: 14px; font-weight: 600; }
+  .db-total { display: flex; align-items: center; gap: 10px; }
+  .db-total-label { color: var(--ss-text); font-size: 12px; }
+  .db-kitted { display: inline-flex; will-change: transform; opacity: 0; transform: translateY(4px); transition: opacity 0.35s 0.25s, transform 0.45s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .db-kitted[data-on] { opacity: 1; transform: none; }
+  .db-amount {
+    position: relative;
+    color: var(--ss-text-strong);
+    font: 700 22px/1 'Barlow Condensed', var(--ss-font);
+    min-width: 30px;
+    margin-left: 14px;
+    text-align: right;
+  }
+  .db-cur { position: absolute; right: 100%; top: 0; }
+  .db-quote[data-variant='primary'] { color: #241a04; font-weight: 600; }
+
+  .db-cols {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px;
+    padding: 12px;
+  }
+  .db-preview {
+    position: relative;
+    border-radius: 10px;
+    height: 253px;
+    overflow: hidden;
+  }
+
+  .db-steps { display: flex; flex-direction: column; gap: 8px; }
+  .db-step {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 11px 12px 12px;
+    border: 1px solid var(--ss-line);
+    border-radius: 10px;
+  }
+  .db-step-head { display: flex; align-items: center; gap: 8px; min-height: 24px; }
+  .db-step-title { color: var(--ss-text-strong); font-size: 13px; font-weight: 600; }
+  .db-n {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #d2a23a;
+    color: #241a04;
+    font-size: 11px;
+    font-weight: 700;
+    text-box: trim-both cap alphabetic;
+  }
+  .db-seg { width: 100%; }
+  .db-swatches { display: flex; gap: 8px; padding: 1px 2px 0; }
+  .db-sw {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    flex: none;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    transition: outline-color 0.25s;
+  }
+  .db-sw[data-on] { outline-color: #d2a23a; }
+
+  .db-artbtn, .db-toggle { margin-left: auto; flex: none; }
+  .db-thumbs { display: flex; gap: 2px; opacity: 0; transform: scale(0.8); transition: opacity 0.35s, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .db-thumbs[data-on] { opacity: 1; transform: none; }
+  .db-thumbs img { width: 11px; height: 24px; object-fit: cover; border-radius: 2px; display: block; }
+
+  /* --- The box: two CSS cuboids, body and tray, in one rig --- */
+  .db-scene {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+    perspective: 1400px;
+    transition: --d 0.9s cubic-bezier(0.3, 0.7, 0.2, 1), --t 0.7s cubic-bezier(0.3, 0.7, 0.2, 1), --fil 0.6s ease;
+  }
+  .db-rig {
+    position: absolute;
+    left: calc(var(--w) / -2);
+    top: calc(var(--h) / -2);
+    width: var(--w);
+    height: var(--h);
+    transform-style: preserve-3d;
+    transform: rotateX(-22deg) rotateY(-38deg);
+  }
+  .db-cube { position: absolute; inset: 0; transform-style: preserve-3d; }
+  .db-f { position: absolute; left: 0; top: 0; box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.18); }
+  .db-front { width: var(--w); height: var(--h); transform: translateZ(calc(var(--d) / 2)); background: var(--fil); }
+  .db-back { width: var(--w); height: var(--h); transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); background: color-mix(in oklab, var(--fil), #000 30%); }
+  .db-right {
+    width: var(--d);
+    height: var(--h);
+    left: calc((var(--w) - var(--d)) / 2);
+    transform: rotateY(90deg) translateZ(calc(var(--w) / 2));
+    background: color-mix(in oklab, var(--fil), #000 16%);
+  }
+  .db-left {
+    width: var(--d);
+    height: var(--h);
+    left: calc((var(--w) - var(--d)) / 2);
+    transform: rotateY(-90deg) translateZ(calc(var(--w) / 2));
+    background: color-mix(in oklab, var(--fil), #000 22%);
+  }
+  .db-top {
+    width: var(--w);
+    height: var(--d);
+    top: calc((var(--h) - var(--d)) / 2);
+    transform: rotateX(90deg) translateZ(calc(var(--h) / 2));
+    background: color-mix(in oklab, var(--fil), #fff 10%);
+  }
+  /* The tray: same footprint, var(--t) tall, sitting on the body */
+  .db-tray { --h: var(--t); top: calc(var(--t) * -1); height: var(--t); }
+  .db-tray .db-f { box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.3); opacity: 0; transition: opacity 0.3s; }
+  .db-tray[data-on] .db-f { opacity: 1; }
+  .db-tray .db-front { background: color-mix(in oklab, var(--fil), #fff 16%); }
+  .db-tray .db-right { background: color-mix(in oklab, var(--fil), #fff 6%); }
+  .db-tray .db-top { background: color-mix(in oklab, var(--fil), #fff 22%); }
+  .db-tray .db-front, .db-tray .db-right { border-bottom: 1.5px solid rgb(0 0 0 / 0.45); }
+  .db-body > .db-top { box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.25); }
+
+  /* Front: the toploader window with a card behind it */
+  .db-window {
+    position: absolute;
+    left: 11%;
+    right: 11%;
+    top: 0;
+    bottom: 7.6%;
+    border-radius: 0 0 3px 3px;
+    background: color-mix(in oklab, var(--fil), #000 45%);
+    overflow: hidden;
+  }
+  .db-card {
+    position: absolute;
+    inset: 6% 7% 5%;
+    border-radius: 3px;
+    background: linear-gradient(160deg, #e8dcc2, #c9b48a);
+  }
+
+  /* Side: the panel pocket, then two halves dropping in */
+  .db-recess {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    border-radius: 2px;
+    background: color-mix(in oklab, var(--fil), #000 26%);
+    overflow: hidden;
+  }
+  .db-art {
+    display: flex;
+    gap: 1px;
+    height: 100%;
+    opacity: 0;
+    transform: translateY(-14%);
+    transition: opacity 0.45s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .db-art[data-on] { opacity: 1; transform: none; }
+  .db-art img { height: 100%; object-fit: cover; display: block; flex: none; }
+
+  .db-shadow {
+    position: absolute;
+    left: -120px;
+    top: 80px;
+    width: 240px;
+    height: 34px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(0 0 0 / 0.22), transparent);
+  }
+
+  /* --- Compact: the site's own phone layout, on a phone cropped at the foot --- */
+  .ss-stage[data-layout='compact'] {
+    .db-phone { position: absolute; left: 16px; top: 16px; }
+    .db-phone .ss-phone__content { padding-left: 0; padding-right: 0; }
+    .db-top-bar { padding: 0 12px 0 14px; height: 44px; }
+    .db-title { font-size: 16px; }
+    .db-total-label, .db-kitted { display: none; }
+    .db-amount { font-size: 26px; }
+    .db-cols { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 10px 12px; }
+    .db-preview { height: 200px; }
+    .db-scene { transform: scale(0.8); top: 50%; }
+    .db-step-title { font-size: 15px; }
+    .db-step-head { min-height: 30px; }
+    .db-seg .ss-seg__option { font-size: 14px; }
+    .db-sw { width: 22px; height: 22px; }
+    .db-fill { display: none; }
+    .db-step { padding: 10px 12px; }
+  }
+}
+.db .ss-stage[data-theme='dark'] .db-sw { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.32); }
