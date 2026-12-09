@@ -275,6 +275,18 @@ dialog{max-height:100dvh}
  .dlg .tools .seg{width:100%;display:grid;grid-template-columns:1fr 2fr}
  .dlg .tools .seg button{min-height:46px}
 }
+
+/* Reset */
+.wiz .wz-reset{margin-left:auto;padding:0 10px;color:var(--mut);font-weight:500}
+.wiz .wz-reset:hover{color:var(--ink);border-color:var(--line)}
+dialog.confirm{width:min(420px,92vw);max-width:92vw;margin:auto;border-radius:16px}
+dialog.confirm .dlg{padding:20px;gap:10px}
+dialog.confirm b{font-size:17px}
+dialog.confirm .note{margin:0;font-size:14px;line-height:1.45}
+.cbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:6px;flex-wrap:wrap}
+.cbtns button{min-height:44px;padding:0 16px}
+.cbtns .danger{background:#b3261e;border-color:#b3261e;color:#fff;font-weight:600}
+.cbtns .danger:hover{background:#8f1d17}
 </style>
 </head>
 <body>
@@ -367,6 +379,11 @@ dialog{max-height:100dvh}
 </div>
 
 
+<dialog id="resetDlg" class="confirm" aria-labelledby="resetT"><div class="dlg">
+  <b id="resetT">Reset your box?</b>
+  <p class="note">This clears your size, colours, tray, photos and where they go, and takes you back to the start. It can’t be undone. Your contact details stay.</p>
+  <div class="cbtns"><button id="resetNo" autofocus>Keep my box</button><button id="resetYes" class="danger">Yes, reset</button></div>
+</div></dialog>
 <dialog id="cropDlg"><div class="dlg">
   <header><div><b id="cropTitle">Crop</b><div class="note" id="cropSub"></div></div><button id="cropClose" aria-label="Close">✕</button></header>
   <div class="dthumbs" id="cropThumbs"></div>
@@ -404,6 +421,7 @@ else if (CFG.shop && CFG.shop.endpoint) fetch(CFG.shop.endpoint + '?config=1').t
 const st = {order: 'box', variant: 'commander', split: {commander: {L: false, R: false, B: false}, slim: {B: false}, xl: {L: '3', R: '3', B: false}}, uvLayout: false, stlUse: '', stlAgree: false, plate: 'smooth', tray: 'full', front: 'toploader',
   parts: new Set(), partView: 'box', images: [], later: {id: 'later', tex: 'flat'}, assign: {}, active: null, tl: {img: null, crop: null},
   mode: 'assembled', view: 'front', labels: true, filament: null, open: {fil: false, pl: false}};
+const ST0 = JSON.stringify(st);
 const SW = ['#c2410c', '#1d4ed8', '#047857', '#7c3aed', '#be185d', '#0e7490', '#a16207', '#4d7c0f'];
 
 // ---------- surfaces (names as seen from outside; '1' is on your left when you face that side)
@@ -889,7 +907,7 @@ function renderAll() {
   { const cards = stepCards(), nm = el => el.dataset.short || el.querySelector('h2').textContent.replace(/^\d+/, '');
     st.step = Math.max(0, Math.min(st.step || 0, cards.length - 1));
     document.querySelectorAll('.steps > section.card').forEach(el => el.classList.toggle('off', el !== cards[st.step]));
-    $('wiz').innerHTML = cards.map((el, i) => `<button data-go="${i}" aria-current="${i === st.step ? 'step' : 'false'}"${i < st.step ? ' class="done"' : ''}><span>${i + 1}</span>${esc(nm(el))}</button>`).join('');
+    $('wiz').innerHTML = cards.map((el, i) => `<button data-go="${i}" aria-current="${i === st.step ? 'step' : 'false'}"${i < st.step ? ' class="done"' : ''}><span>${i + 1}</span>${esc(nm(el))}</button>`).join('') + '<button class="wz-reset" data-reset="1" title="Clear everything and start again">↺ Reset box</button>';
     const nx = cards[st.step + 1];
     $('wizFt').innerHTML = (st.step ? `<button data-go="${st.step - 1}">← Back</button>` : '<span></span>') + `<span class="wz-n">Step ${st.step + 1} of ${cards.length}</span>`
       + (nx ? `<button class="pri" data-go="${st.step + 1}">${st.step ? 'Next: ' + esc(nm(nx)) : 'Get started'} →</button>` : '<span></span>');
@@ -948,6 +966,7 @@ document.addEventListener('click', e => {
   if (!t) { const card = e.target.closest('.ic'); if (card && !e.target.closest('select')) { st.active = card.dataset.pick; renderAll(); } return; }
   if (t.disabled) return;
   if (t.dataset.go) return goStep(+t.dataset.go);
+  if (t.dataset.reset) return $('resetDlg').showModal();
   if (t.dataset.pick) { st.active = t.dataset.pick; return renderAll(); }
   if (t.dataset.tx) { const A = imgById(st.active); if (A) A.tex = t.dataset.tx; return renderAll(); }
   if (t.dataset.fill) { const g = st.active; if (!g) return; const f = t.dataset.fill, ids = f === 'sides' ? sideIds() : f === 'cover' ? ['C'] : Object.keys(st.assign).filter(k => st.assign[k] === g);
@@ -1041,6 +1060,9 @@ cv.addEventListener('pointermove', e => { if (!drag || !pts.has(e.pointerId)) re
 ['pointerup', 'pointercancel'].forEach(ev => cv.addEventListener(ev, e => { pts.delete(e.pointerId); if (!pts.size) drag = null; }));
 $('cropReset').addEventListener('click', () => setImg(CR.imgId, null));
 $('cropClose').addEventListener('click', () => dlg.close());
+$('resetNo').addEventListener('click', () => $('resetDlg').close());
+$('resetYes').addEventListener('click', () => { st.images.forEach(im => im.url && URL.revokeObjectURL(im.url));
+  Object.assign(st, JSON.parse(ST0), {parts: new Set(), images: [], assign: {}, step: 0, finTab: null}); lastTotal = null; $('resetDlg').close(); goStep(0); });
 $('cropDone').addEventListener('click', () => { clampCrop(); CR.T.set(CR.imgId, Object.assign({}, CR.crop)); dlg.close(); renderAll(); });
 new ResizeObserver(() => { if (dlg.open && CR) drawCropCv(); }).observe(cv);
 
