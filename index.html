@@ -420,6 +420,13 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;',
 function setPath(o, path, v) { const k = path.split('.'); let t = o; for (let i = 0; i < k.length - 1; i++) { if (typeof t[k[i]] !== 'object' || t[k[i]] === null) t[k[i]] = {}; t = t[k[i]]; }
   const n = Number(v); t[k[k.length - 1]] = (typeof v === 'object' || typeof v === 'boolean') ? v : (String(v).trim() !== '' && !isNaN(n) ? n : (v === 'TRUE' ? true : v === 'FALSE' ? false : v)); }
 const GAS = typeof google !== 'undefined' && google.script && google.script.run;
+// Scan counter: a visit from the QR code on a box (/B -> ?src=box) adds one row to the Scans tab via the Apps Script.
+{ const qs = new URLSearchParams(location.search), src = qs.get('src');
+  if (src && /^[a-z0-9_-]{1,24}$/i.test(src)) {
+    let seen = false; try { seen = sessionStorage.getItem('scan-' + src) === '1'; sessionStorage.setItem('scan-' + src, '1'); } catch (e) {}
+    if (!seen && !GAS && CFG.shop && CFG.shop.endpoint) fetch(CFG.shop.endpoint + '?scan=' + encodeURIComponent(src), {mode: 'no-cors'}).catch(() => {});
+    qs.delete('src'); try { history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs : '') + location.hash); } catch (e) {}
+  } }
 if (GAS) google.script.run.withSuccessHandler(rows => { if (rows) { Object.entries(rows).forEach(([k, v]) => { if (!k.startsWith('texture.options.')) setPath(CFG, k, v); }); pruneTrays(); renderAll(); } }).getConfig();
 else if (CFG.shop && CFG.shop.endpoint) fetch(CFG.shop.endpoint + '?config=1').then(r => r.json()).then(rows => { if (rows && !rows.error) { Object.entries(rows).forEach(([k, v]) => { if (!k.startsWith('texture.options.')) setPath(CFG, k, v); }); pruneTrays(); renderAll(); } }).catch(() => {});
 
