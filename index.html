@@ -406,6 +406,9 @@ let CFG = JSON.parse($('config').textContent);
 // Foil finish is switched off (Dec 2026): the option, its price line and its note are hidden, and every order sends panelFinish 'smooth'.
 // To bring it back, change false to true here. The Config sheet's plates.enabled row also has to be true (or left out).
 const FOIL_ON = false;
+// Textured (raised) printing is switched off (Dec 2026): it left white spots where the art is transparent. The Print choice is hidden,
+// every panel is priced and ordered as the standard flat print, and example/old art set to textured is treated as flat. To bring it back, change false to true.
+const TEXTURE_ON = false;
 const TRAY_KEYS = Object.keys(CFG.trays || {});   // trays this page offers; old Config rows for other trays are ignored
 function pruneTrays() { for (const k of Object.keys(CFG.trays || {})) { const T = CFG.trays[k]; if (!TRAY_KEYS.includes(k) || T.enabled === false || String(T.enabled).toUpperCase() === 'FALSE') delete CFG.trays[k]; }
   if (typeof st !== 'undefined' && st.tray !== 'none' && !CFG.trays[st.tray]) st.tray = CFG.trays.full ? 'full' : (Object.keys(CFG.trays)[0] || 'none'); }
@@ -501,8 +504,8 @@ function groupLayout(gid) {
 // ---------- pricing
 // art prices per part, flat or raised (the raised price replaces the flat one); Config rows artPrice.<part>.flat / .raised override
 const artRow = (kind, v) => kind === 'cover' ? CFG.artPrice.cover[v || st.variant] : CFG.artPrice[kind];
-const normTex = t => !t || t === 'flat' ? 'flat' : (CFG.texture.options.some(o => o.id === t) ? t : 'textured');
-const isRaised = gid => { const g = imgById(gid); return !!(g && g.tex && g.tex !== 'flat'); };
+const normTex = t => !TEXTURE_ON || !t || t === 'flat' ? 'flat' : (CFG.texture.options.some(o => o.id === t) ? t : 'textured');
+const isRaised = gid => { if (!TEXTURE_ON) return false; const g = imgById(gid); return !!(g && g.tex && g.tex !== 'flat'); };
 const artPrice = (s, gid) => +artRow(s.kind)[isRaised(gid) ? 'raised' : 'flat'];
 const texLabel = gid => { const g = imgById(gid), o = CFG.texture.options.find(o => o.id === normTex(g && g.tex)); return o ? o.label : 'Flat print'; };
 function quote() {
@@ -518,7 +521,7 @@ function quote() {
   if (box && st.front === 'blank' && !groupOf('F')) lines.push({t: 'Front art blank, plain', p: CFG.blankPlain, d: ''});
   S.filter(ordered).forEach(s => { const g = groupOf(s.id), part = box ? 0 : (s.kind === 'blank' ? CFG.blankPlain : CFG.partAddon);
     if (g) { const im = imgById(g), src = g === 'later' ? 'art you’ll send later' : `your photo “${im.name}”`;
-      lines.push({t: `${s.name}: custom art`, p: artPrice(s, g) + part, d: [src, texLabel(g), s.kind === 'blank' && box ? 'blank included' : '', part ? `includes ${money(part)} for the printed part` : ''].filter(Boolean).join(' · '), sid: s.id}); }
+      lines.push({t: `${s.name}: custom art`, p: artPrice(s, g) + part, d: [src, TEXTURE_ON ? texLabel(g) : '', s.kind === 'blank' && box ? 'blank included' : '', part ? `includes ${money(part)} for the printed part` : ''].filter(Boolean).join(' · '), sid: s.id}); }
     else if (!box) lines.push({t: `${s.name}, plain`, p: part, d: 'Printed part, no art', sid: s.id}); });
   if (FOIL_ON && CFG.plates && CFG.plates.enabled && String(CFG.plates.enabled) !== 'false' && st.plate !== 'smooth' && !isStl() && (st.order === 'box' || st.parts.size)) { const o = CFG.plates.options.find(x => x.id === st.plate); lines.push({t: `${CFG.plates.label || 'Panel finish'}: ${o ? o.label : st.plate}`, p: +CFG.plates.price, d: 'On the art panels, cover and blank; shows where the art leaves bare filament'}); }
   { const f = curFil(); if (f.price && !isStl() && (isBox() || st.parts.size)) lines.push({t: 'Filament: ' + f.label, p: f.price, d: f.group + (leadFor(f) ? ' · ships in ' + leadFor(f) : '')}); }
@@ -828,7 +831,7 @@ function renderImgs() {
   $('imgs').innerHTML = `<div class="sel" style="--sw:${swatch(id)}">
     <div class="selhd">${later ? '<span class="th later">✉</span>' : `<img class="th" src="${A.url}" alt="">`}<span><b>${later ? 'Art I’ll email later' : esc(A.name)}</b><small>${n ? `On ${n} surface${n > 1 ? 's' : ''}${L ? ` · ${Math.round(L.span)} × ${Math.round(L.h)} mm around the sides` : ''}` : 'Not placed yet: tap the map below or use a shortcut'}</small></span>${later ? '' : `<button class="x" data-rm="${id}" aria-label="Remove ${esc(A.name)}">✕</button>`}</div>
     <div class="selrow"><span class="k">Put it on</span><div class="seg">${sides.length ? `<button data-fill="sides" aria-pressed="${allSides}">${allSides ? '✓ ' : ''}All the way around</button>` : ''}${hasC ? `<button data-fill="cover" aria-pressed="${onC}">${onC ? '✓ ' : ''}Cover</button>` : ''}${n ? '<button data-fill="clear">Clear</button>' : ''}</div></div>
-    <div class="selrow"><span class="k">Print</span><div class="seg">${CFG.texture.options.map(o => `<button data-tx="${o.id}" aria-pressed="${normTex(A.tex) === o.id}">${esc(o.label)}</button>`).join('')}</div></div>
+    ${TEXTURE_ON ? `<div class="selrow"><span class="k">Print</span><div class="seg">${CFG.texture.options.map(o => `<button data-tx="${o.id}" aria-pressed="${normTex(A.tex) === o.id}">${esc(o.label)}</button>`).join('')}</div></div>` : ''}
     ${!later && (L || onC) ? `<div class="selrow"><span class="k">Adjust</span><div class="seg">${L ? `<button data-crop="strip:${id}">Crop the sides</button>` : ''}${onC ? `<button data-crop="C:${id}">Crop the cover</button>` : ''}</div></div>` : ''}
     ${warningsFor(id).map(w => `<div class="warn">${esc(w)}</div>`).join('')}${L && onC ? `<p class="pick">The cover gets its own crop of this photo.</p>` : ''}</div>`;
 }
@@ -971,7 +974,7 @@ document.addEventListener('click', e => {
   if (t.dataset.go) return goStep(+t.dataset.go);
   if (t.dataset.reset) return $('resetDlg').showModal();
   if (t.dataset.pick) { st.active = t.dataset.pick; return renderAll(); }
-  if (t.dataset.tx) { const A = imgById(st.active); if (A) A.tex = t.dataset.tx; return renderAll(); }
+  if (t.dataset.tx && TEXTURE_ON) { const A = imgById(st.active); if (A) A.tex = t.dataset.tx; return renderAll(); }
   if (t.dataset.fill) { const g = st.active; if (!g) return; const f = t.dataset.fill, ids = f === 'sides' ? sideIds() : f === 'cover' ? ['C'] : Object.keys(st.assign).filter(k => st.assign[k] === g);
     const on = f !== 'clear' && ids.every(i => groupOf(i) === g);
     ids.forEach(i => { if (f === 'clear' || on) delete st.assign[i]; else { st.assign[i] = g; if (!isBox()) st.parts.add(i); } }); invalidateCrops(); return renderAll(); }
@@ -1009,7 +1012,7 @@ $('labTog').addEventListener('click', () => { st.labels = !st.labels; $('labTog'
 new ResizeObserver(() => document.documentElement.style.setProperty('--hdr', $('tbar').offsetHeight + 'px')).observe($('tbar'));
 addEventListener('scroll', () => $('tbar').classList.toggle('mini', scrollY > 90), {passive: true});
 $('seeQuote').addEventListener('click', () => goStep(stepCards().indexOf($('rc').closest('.card'))));
-document.addEventListener('change', e => { const t = e.target; if (t.dataset.tex) { imgById(t.dataset.tex).tex = t.value; renderAll(); } if (t.id === 'cShip') renderAll(); });
+document.addEventListener('change', e => { const t = e.target; if (t.dataset.tex && TEXTURE_ON) { imgById(t.dataset.tex).tex = t.value; renderAll(); } if (t.id === 'cShip') renderAll(); });
 document.addEventListener('mouseover', e => { const r = e.target.closest('[data-hl],.net .slot,[data-as]'); const id = r ? (r.dataset.hl || r.dataset.sid || r.dataset.as) : null; if (id !== hot) highlight(id); });
 const drop = $('drop'), fileIn = $('file');
 drop.addEventListener('click', () => fileIn.click()); drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileIn.click(); } });
